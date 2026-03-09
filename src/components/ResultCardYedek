@@ -1,0 +1,152 @@
+"use client";
+
+import { Card, Image, Progress, Tag, Space, Typography, Flex, Divider, ProgressProps} from "antd";
+import { TraceResult } from "@/types/trace";
+import { formatTime } from "@/lib/formatTime";
+import { BilibiliOutlined, ChromeFilled, FireFilled, InstagramFilled, TwitterOutlined, YoutubeFilled } from "@ant-design/icons";
+import Link from "antd/es/typography/Link";
+
+const { Paragraph, Text } = Typography;
+
+interface Props {
+  result: TraceResult;
+}
+
+export default function ResultCard({ result }: Props) {
+  const similarity = (result.similarity * 100).toFixed(1);
+
+  const anilistData =
+    typeof result.anilist === "number"
+      ? { id: result.anilist }
+      : result.anilist
+
+  const englishTitle = anilistData.title.english || "Unknown";
+  const nativeTitle = anilistData.title.native || "Unknown";
+
+  const presets = [
+    'magenta',
+    'red',
+    'volcano',
+    'orange',
+    'gold',
+    'lime',
+    'green',
+    'cyan',
+    'blue',
+    'geekblue',
+    'purple',
+  ];
+
+  const twoColors: ProgressProps['strokeColor'] = {
+    '0%': '#d32029',
+    '25%': '#d84a1b',
+    '50%': '#d87a16',
+    '75%': '#8bbb11',
+    '100%': '#52c41a',
+  };
+
+  function shuffleArray<T>(arr: T[]): T[] {
+      return [...arr].sort(() => Math.random() - .5);
+  }
+  
+  const shuffledColors = shuffleArray(presets);
+
+  return (
+      <Card
+          hoverable
+          size="small"
+          style={{ padding: 0 }}
+          cover={
+          <center style={{ padding: 10 }}>
+          <Image
+            draggable={false}
+            width={"100%"}
+            alt={englishTitle}
+            preview={{
+              mask: { blur: true },
+              cover: (
+                  <Space vertical align="center" style={{ padding: 10 }}>
+                      {englishTitle}
+                  </Space>
+              ),
+              imageRender: () => (
+                  <video
+                  width="50%"
+                  controls
+                  autoPlay
+                  src={result.video}
+                  style={{ borderRadius: 10 }}
+                  />
+              ),
+              actionsRender: () => null,
+            }}
+            src={result.image}
+            style={{ borderRadius: 10, color: "white", maxHeight: 250, minHeight: 250, objectFit: "cover" }}
+        /></center>
+        }
+        >
+      <Space orientation="vertical" style={{ width: "100%" }}>
+        <Flex orientation="vertical">
+          <Flex justify={"space-between"} align={"center"}>
+            <Paragraph ellipsis={{rows: 1, expandable: false, expanded: false}} style={{  fontSize: 16, marginBottom: 0 }} key={anilistData.id} copyable>{englishTitle}</Paragraph>
+            <Tag color="volcano" variant={"outlined"}>{anilistData.type} ({anilistData.format})</Tag>
+          </Flex>
+          <Paragraph style={{ marginBottom: 0 }} type="secondary" ellipsis={{rows: 1, expandable: true}}>{nativeTitle}</Paragraph>
+        </Flex>
+        <Text style={{ color: "#aaa" }}>Episode: {result.episode ?? "?"}</Text>
+        <Text style={{ color: "#aaa" }}>
+          {formatTime(result.from)} - {formatTime(result.to)}
+        </Text>
+        <Flex align="center" gap="small">
+          <span style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>Match:</span>
+          <Progress 
+            percent={parseFloat(similarity)} 
+            strokeColor={twoColors} 
+            size="small" 
+          />
+        </Flex>
+        <Space>
+          <Tag color="purple" variant={"outlined"}>AniListID: {anilistData.id}</Tag>
+          <Tag color="geekblue" variant={"outlined"}>MaLID: {anilistData.idMal}</Tag>
+        </Space>
+        {/* <Tag color="purple" variant={"outlined"} style={{ width: "100%" }} className="categorieslinks">
+        <Divider titlePlacement="start" className="categoriesText" plain style={{marginTop: 0, padding: "15px 15px 5px 15px", marginBottom: 10, color: "#ab7ae0", position: 'sticky', top: 0, zIndex: 99 }}>Categories</Divider>
+        <Space size={[4, 4]} wrap style={{ paddingLeft: 10, paddingBottom: 15, paddingRight: 10 }}>
+            {anilistData.genres.map((genre, i) => {
+              const cardColor = shuffledColors[i % shuffledColors.length];
+              return (
+              <Tag icon={<FireFilled />} key={i} color={cardColor} variant={"outlined"}>{genre}</Tag>
+              );
+            })}
+        </Space>
+        </Tag>
+        <Tag color="purple" variant={"outlined"} style={{ width: "100%" }} className="externallinks">
+        <Divider titlePlacement="start" className="externalText" plain style={{marginTop: 0, padding: "15px 15px 5px 15px", marginBottom: 10, color: "#ab7ae0", position: 'sticky', top: 0, zIndex: 99 }}>External Links</Divider>
+          <Space size={[4, 4]} wrap style={{ paddingLeft: 10, paddingBottom: 15, paddingRight: 10 }}>
+            {anilistData.externalLinks.map((externalLink, i) => {
+              const cardColor = shuffledColors[i % shuffledColors.length];
+              return (
+                <Link key={i} href={externalLink.url} target="_blank">
+                  <Tag 
+                    icon={
+                      externalLink.site === "Twitter" ? <TwitterOutlined /> :
+                      externalLink.site === "YouTube" ? <YoutubeFilled /> :
+                      externalLink.site === "Bilibili TV" ? <BilibiliOutlined /> :
+                      externalLink.site === "Instagram" ? <InstagramFilled /> :
+                      <ChromeFilled /> 
+                    } 
+                    color={cardColor} 
+                    variant="outlined"
+                  >
+                    {externalLink.site}
+                  </Tag>
+                </Link>
+              );
+            })}
+          </Space>
+        </Tag> */}
+      </Space>
+    </Card>
+  );
+}
+
