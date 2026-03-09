@@ -1,3 +1,5 @@
+<img width="1920" height="1705" alt="AnimePix" src="https://github.com/user-attachments/assets/991e6b4f-2155-4e28-9f5c-36f9110c6e37" />
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
